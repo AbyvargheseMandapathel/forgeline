@@ -17,6 +17,28 @@ A Windows-native workspace for running Claude Code, Codex, Gemini, OpenCode, Aid
 
 Forgeline gives every task its own isolated **git worktree**, terminal and agent. You can keep several agents working at once, watch their status, review what each one changed, and ship the result as a pull request without leaving the window.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/workspace.png" alt="A workspace with a terminal, a live diff and the changes panel; the sidebar shows each agent's status" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/diff.png" alt="Diff review with per-hunk staging" /><br/><sub><b>Diff review</b> with hunk and line staging</sub></td>
+    <td width="50%"><img src="docs/screenshots/pull-request.png" alt="Pull request panel with checks and merge options" /><br/><sub><b>Pull requests</b>: checks, comments, merge</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/new-workspace.png" alt="New workspace dialog" /><br/><sub><b>New workspace</b>: branch, agent and task prompt</sub></td>
+    <td width="50%"><img src="docs/screenshots/palette.png" alt="Command palette" /><br/><sub><b>Command palette</b> and remappable shortcuts</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/settings.png" width="50%" alt="Appearance settings with six themes and accent colours" /><br/><sub><b>Themes</b>: six built-in themes and accent colours</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots use a sample project. The pull request shown was created against a stubbed <code>gh</code>, so its checks and numbers are demo data.</sub>
+
 ## Features
 
 **Workspaces**
