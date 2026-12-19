@@ -1,0 +1,5 @@
+Forgeline is an independent, from-scratch Windows implementation inspired by
+the workflow of the Paradev desktop app (https://github.com/ParadevAI/Paradev,
+MIT License, Copyright (c) 2025-2026 Superset Inc.). No upstream source code is
+included. "Paradev" is the upstream project's name; this project is not
+affiliated with or endorsed by its authors.

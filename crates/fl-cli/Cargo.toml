@@ -1,0 +1,12 @@
+[package]
+name = "fl-cli"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "forgeline"
+path = "src/main.rs"
+
+[dependencies]
+serde_json.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "fl-pty"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+fl-core.workspace = true
+portable-pty = "0.9"
+parking_lot.workspace = true
+serde.workspace = true
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+tracing.workspace = true

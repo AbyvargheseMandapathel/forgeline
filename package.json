@@ -1,0 +1,12 @@
+{
+  "name": "forgeline-clone",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "node scripts/prepare-sidecar.cjs && tauri dev",
+    "build": "node scripts/prepare-sidecar.cjs && tauri build",
+    "test": "cargo test --workspace && npm --prefix ui test",
+    "tauri": "tauri"
+  },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}
