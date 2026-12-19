@@ -178,7 +178,7 @@ Not yet exercised end to end: the browser pane, tray and notifications, schedule
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `npm test` and `npx tsc --noEmit` in `ui/` before submitting. By contributing you agree that your work is licensed under the AGPL-3.0-or-later.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup and guidelines, follow the [code of conduct](CODE_OF_CONDUCT.md), and report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). By contributing you agree that your work is licensed under the AGPL-3.0-or-later.
 
 ## License
 
