@@ -1,7 +1,7 @@
 //! File-system watching so the Changes panel reflects edits made by agents and terminals.
 use crate::state::AppState;
 use notify::RecursiveMode;
-use notify_debouncer_mini::{new_debouncer, DebounceEventResult, Debouncer};
+use notify_debouncer_mini::{new_debouncer, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use fl_core::Result;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -29,10 +29,14 @@ fn start(app: tauri::AppHandle, id: String, root: PathBuf) -> Result<WatchHandle
     let gd = git_dir(&root);
     let (r2, g2, id2) = (root.clone(), gd.clone(), id.clone());
     let mut deb = new_debouncer(Duration::from_millis(350), move |res: DebounceEventResult| {
-        if let Ok(events) = res {
-            if events.iter().any(|e| interesting(&e.path, &r2, &g2)) {
-                let _ = app.emit("fs:changed", json!({ "workspaceId": id2 }));
-            }
+        // `Rescan` means the OS dropped events, so anything may have changed.
+        let changed = match res {
+            Ok(DebouncedEventBatch::Events(events)) => events.iter().any(|e| interesting(&e.path, &r2, &g2)),
+            Ok(DebouncedEventBatch::Rescan) => true,
+            Ok(_) | Err(_) => false,
+        };
+        if changed {
+            let _ = app.emit("fs:changed", json!({ "workspaceId": id2 }));
         }
     })
     .map_err(|e| fl_core::Error::msg(e.to_string()))?;

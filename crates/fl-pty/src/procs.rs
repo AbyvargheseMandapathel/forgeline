@@ -4,7 +4,8 @@ use std::collections::{HashMap, HashSet};
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
 pub struct Procs {
-    sys: System,
+    /// `None` if the OS refused to initialise process inspection; every query then returns nothing.
+    sys: Option<System>,
 }
 
 #[derive(Debug, Clone)]
@@ -22,11 +23,12 @@ impl Default for Procs {
 
 impl Procs {
     pub fn new() -> Self {
-        Self { sys: System::new() }
+        Self { sys: System::new().ok() }
     }
 
     pub fn refresh(&mut self) {
-        self.sys.refresh_processes_specifics(
+        let Some(sys) = self.sys.as_mut() else { return };
+        sys.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
             ProcessRefreshKind::nothing().with_cpu().with_memory(),
@@ -36,7 +38,8 @@ impl Procs {
     /// `root` and every descendant, as a set.
     pub fn tree(&self, root: u32) -> HashSet<u32> {
         let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
-        for (pid, p) in self.sys.processes() {
+        let Some(sys) = self.sys.as_ref() else { return HashSet::from([root]) };
+        for (pid, p) in sys.processes() {
             if let Some(parent) = p.parent() {
                 children.entry(parent.as_u32()).or_default().push(pid.as_u32());
             }
@@ -54,7 +57,7 @@ impl Procs {
     }
 
     pub fn name(&self, pid: u32) -> String {
-        self.sys.process(Pid::from_u32(pid)).map(|p| p.name().to_string_lossy().into_owned()).unwrap_or_default()
+        self.sys.as_ref().and_then(|s| s.process(Pid::from_u32(pid))).map(|p| p.name().to_string_lossy().into_owned()).unwrap_or_default()
     }
 
     /// Aggregate usage per workspace given (workspace_id, root_pid) pairs.
@@ -69,7 +72,7 @@ impl Procs {
             .map(|(ws, (_, _, pids))| {
                 let (mut cpu, mut mem) = (0f32, 0u64);
                 for p in &pids {
-                    if let Some(pr) = self.sys.process(Pid::from_u32(*p)) {
+                    if let Some(pr) = self.sys.as_ref().and_then(|s| s.process(Pid::from_u32(*p))) {
                         cpu += pr.cpu_usage();
                         mem += pr.memory();
                     }
@@ -128,5 +131,18 @@ mod tests {
         assert_eq!(l.len(), 2);
         assert_eq!(l[0].port, 3000);
         assert_eq!(l[1].address, "127.0.0.1");
+    }
+
+    #[test]
+    fn samples_the_current_process() {
+        let me = std::process::id();
+        let mut procs = Procs::new();
+        procs.refresh();
+        assert!(procs.tree(me).contains(&me));
+        let samples = procs.sample(&[("ws".to_string(), me)]);
+        assert_eq!(samples.len(), 1);
+        assert!(samples[0].memory_bytes > 0, "expected resident memory for the test process");
+        assert!(samples[0].processes >= 1);
+        assert!(!procs.name(me).is_empty());
     }
 }
