@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install JS dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Unit-test the UI
+        run: npm --prefix ui test
+
+      # The Tauri crate's build script requires the bundled CLI sidecar to exist.
+      - name: Build the CLI sidecar
+        run: node scripts/prepare-sidecar.cjs
+
+      # `build` runs `tsc --noEmit` first, so this is also the type-check.
+      - name: Type-check and build the UI (embedded by the Tauri crate)
+        run: npm --prefix ui run build
+
+      - name: Rust tests
+        run: cargo test --workspace

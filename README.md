@@ -97,6 +97,12 @@ npm run build    # release build; installers land in target/release/bundle
 
 `npm run build` first builds the `forgeline` CLI and bundles it as a sidecar, so `forgeline.exe` is installed next to the app and agent hooks can find it.
 
+## Continuous integration and releases
+
+- `.github/workflows/ci.yml` runs on every push to `main` and on pull requests: UI tests, a type-check and build of the UI, then `cargo test --workspace` on Windows.
+- `.github/workflows/release.yml` builds the NSIS and MSI installers. Bump the version in `src-tauri/tauri.conf.json` (and `Cargo.toml`), then push a tag such as `v0.1.0`. The workflow checks that the tag matches the app version, builds, and attaches the installers plus `SHA256SUMS.txt` to a **draft** GitHub Release for you to review and publish. It can also be started by hand from the Actions tab; that run only uploads workflow artifacts.
+- The installers are not code-signed, so Windows SmartScreen will warn on first run.
+
 ## Architecture
 
 ```
