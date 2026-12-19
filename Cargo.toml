@@ -16,7 +16,7 @@ parking_lot = "0.13"
 uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 tracing = "0.1"
-base64 = "0.22"
+base64 = "0.23"
 fl-core = { path = "crates/fl-core" }
 fl-git = { path = "crates/fl-git" }
 fl-pty = { path = "crates/fl-pty" }
